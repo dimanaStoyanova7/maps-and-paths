@@ -1,0 +1,8 @@
+{
+    "type": "module",
+    "name": "maps-and-routes",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/dimanaStoyanova7/maps-and-paths.git"
+    }
+}

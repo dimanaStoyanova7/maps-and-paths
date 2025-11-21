@@ -3,12 +3,14 @@
       margin: 0;
       padding: 0;
       height: 100%;
+      font-size: 18px;
     }
   
     body {
       background: #111;
       font-family: system-ui, sans-serif;
       color: #eee;
+      font-size: 18px;
     }
   
     main {
@@ -22,18 +24,234 @@
   
     #map-wrapper {
     }
-  </style>
+    #map-container {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    #controls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 800px;
+        width: 100%;
+    }
+
+    .card {
+        background: #181818;
+        border-radius: 12px;
+        padding: 12px 16px;
+        border: 1px solid #333;
+    }
+
+    .algo-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .algo-header .label {
+        font-weight: 600;
+        font-size: 0.95rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: #aaa;
+    }
+
+    .algo-toggle {
+        display: inline-flex;
+        background: #222;
+        border-radius: 999px;
+        padding: 3px;
+    }
+
+    .algo-toggle button {
+        border: none;
+        background: transparent;
+        color: #ccc;
+        padding: 6px 14px;
+        font-size: 0.9rem;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .algo-toggle button.active {
+        background: #f5f5f5;
+        color: #111;
+        font-weight: 600;
+    }
+
+    .algo-descriptions {
+        font-size: 0.85rem;
+        color: #bbb;
+    }
+
+    .algo-description {
+        margin: 2px 0;
+    }
+
+    #prefs-panel h3 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+    }
+
+    .pref-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 8px 16px;
+        margin-bottom: 8px;
+    }
+
+    .pref-group h4 {
+        grid-column: 1 / -1;
+        margin: 4px 0;
+        font-size: 0.9rem;
+        color: #aaa;
+    }
+
+    .pref-group label {
+        display: flex;
+        flex-direction: column;
+        font-size: 0.85rem;
+        gap: 4px;
+    }
+
+    .pref-group input[type="range"] {
+        width: 100%;
+    }
+
+    #regen-btn {
+        align-self: flex-end;
+        border: none;
+        background: #f97316;
+        color: #111;
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    #regen-btn:hover {
+        background: #fb923c;
+    }
+
+    #regen-btn:active {
+        transform: translateY(1px);
+    }
+
+    .disabled {
+        opacity: 0.45;
+        pointer-events: none;
+    }
+    .switch-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+    }
+    .switch-row input[type="checkbox"] {
+        transform: scale(1.3);
+    }
+    input[type="number"] {
+        font-size: 1rem;
+        padding: 6px 10px;
+        width: 100px;
+        background: #222;
+        border: 1px solid #444;
+        border-radius: 6px;
+        color: #eee;
+    }
+
+    </style>
   </head>
   <body>
     <main>
         <div id="map-container"></div>
       
         <div id="controls">
+          <section id="algo-panel" class="card">
+            <div class="algo-header">
+              <span class="label">Route algorithm</span>
+              <div class="algo-toggle">
+                <button id="algo-basic" data-algo-mode="basic" class="active">
+                  Basic
+                </button>
+                <button id="algo-advanced" data-algo-mode="advanced">
+                  Advanced
+                </button>
+              </div>
+            </div>
+      
+            <div class="algo-descriptions">
+              <p class="algo-description">
+                <strong>Basic:</strong>
+                route avoids water; all other terrains are walkable with the same speed.
+              </p>
+              <p class="algo-description">
+                <strong>Advanced:</strong>
+                swimming can be allowed, speeds differ per terrain, and you can express
+                which terrains you prefer to include.
+              </p>
+            </div>
+          </section>
+      
+          <section id="prefs-panel" class="card disabled">
+            <h3>Advanced preferences</h3>
+          
+            <div class="pref-group">
+              <h4>Willingness</h4>
+          
+              <label class="switch-row">
+                <span>Allow swimming</span>
+                <input type="checkbox" id="pref-swim">
+              </label>
+          
+              <label class="switch-row">
+                <span>Allow hiking (hills)</span>
+                <input type="checkbox" id="pref-hike" checked>
+              </label>
+          
+              <label class="switch-row">
+                <span>Allow snow traversal</span>
+                <input type="checkbox" id="pref-snow" checked>
+              </label>
+            </div>
+          
+            <div class="pref-group">
+              <h4>Speeds (km/h)</h4>
+          
+              <label>
+                Swimming speed (km/h)
+                <input type="number" id="speed-swim" min="0.1" max="10" step="0.1" value="1.0">
+              </label>
+          
+              <label>
+                Walking speed (km/h)
+                <input type="number" id="speed-walk" min="0.1" max="10" step="0.1" value="5.0">
+              </label>
+          
+              <label>
+                Hiking speed (km/h)
+                <input type="number" id="speed-hike" min="0.1" max="10" step="0.1" value="4.0">
+              </label>
+          
+              <label>
+                Snow speed (km/h)
+                <input type="number" id="speed-snow" min="0.1" max="10" step="0.1" value="3.0">
+              </label>
+            </div>
+          </section>
+      
           <button id="regen-btn">Generate new map</button>
         </div>
       
         <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
         <script type="module" src="sketch.js"></script>
-    </main>
+      </main>      
   </body>
   

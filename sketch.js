@@ -1,6 +1,9 @@
 // sketch.js
 import { createNoise2D } from "https://cdn.jsdelivr.net/npm/simplex-noise@4.0.1/+esm";
-import { findShortestPath } from "./pathfinding.js";
+import {
+  findShortestPathBasic,
+  findShortestPathAdvanced,
+} from "./pathfinding.js";
 
 const TILE_SIZE = 8;
 const NOISE_FREQ = 0.03;
@@ -29,6 +32,24 @@ let noiseOffsetY;
 let startCell = null;   // { x, y }
 let endCell = null;     // { x, y }
 let currentPath = [];   // array of { x, y }
+
+// algorithm mode: "basic" or "advanced"
+let algorithmMode = "basic";
+
+// user preferences (for advanced mode)
+const prefs = {
+  willingness: {
+    swim: 0.0,
+    hike: 0.5,
+    snow: 0.5,
+  },
+  speeds: {
+    swim: 0.7,
+    walk: 1.0,
+    hike: 0.8,
+    snow: 0.6,
+  },
+};
 
 // simple deterministic PRNG (mulberry32)
 function mulberry32(a) {
@@ -82,7 +103,13 @@ new p5((p) => {
 
     // hook up the button
     const btn = document.getElementById("regen-btn");
-    btn.addEventListener("click", regenerateMap);
+    btn.addEventListener("click", () => {
+      regenerateMap();
+      p.redraw();
+    });
+
+    // hook up algorithm switch & sliders
+    setupAlgorithmUI(p);
   };
 
   p.draw = () => {
@@ -105,19 +132,17 @@ new p5((p) => {
     const x = Math.floor(p.mouseX / TILE_SIZE);
     const y = Math.floor(p.mouseY / TILE_SIZE);
 
-    // first click: set start
     if (!startCell) {
+      // first click: set start
       startCell = { x, y };
       endCell = null;
       currentPath = [];
-    }
-    // second click: set end and compute path
-    else if (!endCell) {
+    } else if (!endCell) {
+      // second click: set end and compute path
       endCell = { x, y };
-      currentPath = findShortestPath(startCell, endCell, cols, rows, isWalkable);
-    }
-    // third click: reset and set new start
-    else {
+      recomputePath();
+    } else {
+      // third click: reset and set new start
       startCell = { x, y };
       endCell = null;
       currentPath = [];
@@ -125,6 +150,8 @@ new p5((p) => {
 
     p.redraw();
   };
+
+  // ----- INTERNAL HELPERS INSIDE THE P5 INSTANCE -----
 
   function regenerateMap() {
     // pick a new seed, store it, recompute offsets and map
@@ -137,8 +164,6 @@ new p5((p) => {
     startCell = null;
     endCell = null;
     currentPath = [];
-
-    p.redraw();
   }
 
   function generateHeightMap() {
@@ -239,4 +264,95 @@ new p5((p) => {
     const t = terrainFromHeight(h);
     return t !== "water";
   }
+
+  function recomputePath() {
+    if (!startCell || !endCell) return;
+
+    if (algorithmMode === "basic") {
+      currentPath = findShortestPathBasic(
+        startCell,
+        endCell,
+        cols,
+        rows,
+        isWalkable
+      );
+    } else {
+      // placeholder cost function; will matter later
+      const costFn = (x, y) => 1;
+      currentPath = findShortestPathAdvanced(
+        startCell,
+        endCell,
+        cols,
+        rows,
+        isWalkable,
+        costFn,
+        prefs
+      );
+    }
+  }
+
+  function setupAlgorithmUI(p) {
+    const basicBtn = document.getElementById("algo-basic");
+    const advBtn = document.getElementById("algo-advanced");
+    const prefsPanel = document.getElementById("prefs-panel");
+
+    // Toggle between basic / advanced
+    basicBtn.addEventListener("click", () => {
+      algorithmMode = "basic";
+      basicBtn.classList.add("active");
+      advBtn.classList.remove("active");
+      prefsPanel.classList.add("disabled");
+
+      // Recompute path if both points set
+      if (startCell && endCell) {
+        recomputePath();
+        p.redraw();
+      }
+    });
+
+    advBtn.addEventListener("click", () => {
+      algorithmMode = "advanced";
+      advBtn.classList.add("active");
+      basicBtn.classList.remove("active");
+      prefsPanel.classList.remove("disabled");
+
+      if (startCell && endCell) {
+        recomputePath();
+        p.redraw();
+      }
+    });
+
+    // Preferences 
+    const prefSwim = document.getElementById("pref-swim");
+    const prefHike = document.getElementById("pref-hike");
+    const prefSnow = document.getElementById("pref-snow");
+
+    const speedSwim = document.getElementById("speed-swim");
+    const speedWalk = document.getElementById("speed-walk");
+    const speedHike = document.getElementById("speed-hike");
+    const speedSnow = document.getElementById("speed-snow");
+
+    const updatePrefs = () => {
+        prefs.willingness.swim = prefSwim.checked;
+        prefs.willingness.hike = prefHike.checked;
+        prefs.willingness.snow = prefSnow.checked;
+
+        prefs.speeds.swim = Number(speedSwim.value);
+        prefs.speeds.walk = Number(speedWalk.value);
+        prefs.speeds.hike = Number(speedHike.value);
+        prefs.speeds.snow = Number(speedSnow.value);
+
+        if (algorithmMode === "advanced" && startCell && endCell) {
+        recomputePath();
+        p.redraw();
+        }
+    };
+
+    [
+        prefSwim, prefHike, prefSnow,
+        speedSwim, speedWalk, speedHike, speedSnow,
+    ].forEach(el => el.addEventListener("input", updatePrefs));
+  }
+
+
 });
