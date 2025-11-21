@@ -6,16 +6,14 @@ function heuristic(a, b) {
     return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
   }
   
-  /**
-   * Core A* implementation.
-   * - start, end: { x, y }
-   * - cols, rows: grid dimensions
-   * - isWalkable(x, y): boolean
-   * - costFn(fromX, fromY, toX, toY): movement cost (>= 1 typically)
-   *
-   * Returns: array of { x, y } from start to end (inclusive),
-   *          or [] if no path exists.
-   */
+    /**
+     * Core A* implementation.
+     * - start, end: { x, y }
+     * - cols, rows: grid dimensions
+     * - isWalkable(x, y): boolean
+     * - costFn(x, y): movement cost for stepping *into* (x, y) (>= 1 typically)
+     */
+
   function findPathAStar(start, end, cols, rows, isWalkable, costFn) {
     const dirs = [
       { dx: 1, dy: 0 },
@@ -84,7 +82,7 @@ function heuristic(a, b) {
         // walkable check
         if (!isWalkable(nx, ny)) continue;
   
-        const stepCost = costFn(current.x, current.y, nx, ny);
+        const stepCost = costFn( nx, ny);
         const tentativeG = gScore[current.y][current.x] + stepCost;
   
         if (tentativeG < gScore[ny][nx]) {

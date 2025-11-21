@@ -259,37 +259,86 @@ new p5((p) => {
   }
 
   // for pathfinding: water = blocked, other tiles = walkable
-  function isWalkable(x, y) {
-    const h = heightMap[y][x];
-    const t = terrainFromHeight(h);
-    return t !== "water";
-  }
-
-  function recomputePath() {
-    if (!startCell || !endCell) return;
-
-    if (algorithmMode === "basic") {
-      currentPath = findShortestPathBasic(
-        startCell,
-        endCell,
-        cols,
-        rows,
-        isWalkable
-      );
-    } else {
-      // placeholder cost function; will matter later
-      const costFn = (x, y) => 1;
-      currentPath = findShortestPathAdvanced(
-        startCell,
-        endCell,
-        cols,
-        rows,
-        isWalkable,
-        costFn,
-        prefs
-      );
+    function getTerrainAt(x, y) {
+        const h = heightMap[y][x];
+        return terrainFromHeight(h);
     }
-  }
+
+    // BASIC: water blocked, everything else walkable
+    function isWalkableBasic(x, y) {
+        return getTerrainAt(x, y) !== "water";
+    }
+
+    // ADVANCED: depends on willingness toggles
+    function isWalkableAdvanced(x, y) {
+        const t = getTerrainAt(x, y);
+
+        if (t === "water") return !!prefs.willingness.swim;
+        if (t === "hill")  return !!prefs.willingness.hike;
+        if (t === "snow")  return !!prefs.willingness.snow;
+
+        // "land"
+        return true;
+    }
+
+
+    function recomputePath() {
+        if (!startCell || !endCell) return;
+    
+        if (algorithmMode === "basic") {
+          currentPath = findShortestPathBasic(
+            startCell,
+            endCell,
+            cols,
+            rows,
+            isWalkableBasic
+          );
+        } else {
+          // ADVANCED: use willingness + speeds
+    
+          const speeds = prefs.speeds;
+    
+          // use the fastest allowed terrain to normalize costs
+          let maxSpeed = speeds.walk;
+          if (prefs.willingness.swim) maxSpeed = Math.max(maxSpeed, speeds.swim);
+          if (prefs.willingness.hike) maxSpeed = Math.max(maxSpeed, speeds.hike);
+          if (prefs.willingness.snow) maxSpeed = Math.max(maxSpeed, speeds.snow);
+    
+          // cost per step = maxSpeed / terrainSpeed  (>= 1, lower = faster terrain)
+          const costFn = (x, y) => {
+            const t = getTerrainAt(x, y);
+            let speed;
+    
+            if (t === "water") {
+              if (!prefs.willingness.swim) return Infinity;
+              speed = speeds.swim;
+            } else if (t === "hill") {
+              if (!prefs.willingness.hike) return Infinity;
+              speed = speeds.hike;
+            } else if (t === "snow") {
+              if (!prefs.willingness.snow) return Infinity;
+              speed = speeds.snow;
+            } else {
+              // land
+              speed = speeds.walk;
+            }
+    
+            if (speed <= 0) return Infinity;
+            return maxSpeed / speed;
+          };
+    
+          currentPath = findShortestPathAdvanced(
+            startCell,
+            endCell,
+            cols,
+            rows,
+            isWalkableAdvanced,
+            costFn,
+            prefs
+          );
+        }
+      }
+    
 
 
   function setupAlgorithmUI(p) {
