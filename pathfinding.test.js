@@ -93,7 +93,7 @@ import {
   
   // ------------------- advanced algo tests ---------------------
   
-  // 1) Advanced with uniform cost behaves like basic (same path length)
+  // Advanced with uniform cost behaves like basic (same path length)
   (function testAdvancedUniformCostMatchesBasicLength() {
     const cols = 5, rows = 5;
     const blocked = [[2, 2]];
@@ -121,7 +121,7 @@ import {
     );
   })();
   
-  // 2) Advanced prefers cheaper terrain even if it means more steps
+  // Advanced prefers cheaper terrain even if it means more steps
   (function testAdvancedPrefersCheaperCells() {
     const cols = 3, rows = 3;
     const isWalkable = makeGrid(cols, rows); // all walkable
@@ -159,7 +159,7 @@ import {
     );
   })();
   
-  // 3) Advanced respects isWalkable (blocked cells cannot be used)
+  // Advanced respects isWalkable (blocked cells cannot be used)
   (function testAdvancedRespectsIsWalkable() {
     const cols = 5, rows = 5;
   

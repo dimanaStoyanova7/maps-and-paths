@@ -133,7 +133,7 @@
     cursor: pointer;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
     transition: background 0.15s ease, transform 0.05s ease;
-    margin-top: 8px;
+    margin-top: 0px;
 }
 
 .action-btn:hover {
@@ -194,6 +194,82 @@
         color: #f97316;
     }
 
+
+
+    .action-btn.secondary {
+    background: #333;
+    color: #eee;
+    box-shadow: none;
+    }
+
+    .modal {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    background: transparent;   
+    z-index: 10;
+    }
+
+    .modal.hidden {
+    display: none;
+    
+    }
+    
+
+    .modal-content {
+    max-width: 420px;
+    width: 100%;
+    }
+
+    .terrain-palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 12px;
+    }
+
+    #map-container.map-zoomed {
+    transform: scale(1.5);
+    transform-origin: top center;
+    }
+
+    .terrain-btn {
+    border: 1px solid #333;
+    background: #222;
+    color: #eee;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    }
+    .terrain-btn.active {
+    border-color: #f97316;
+    background: #181818;
+    }
+
+    .color-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    }
+    .button-row {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end; 
+        margin-top: 0px;  
+    }
+
+    
+
+    .color-swatch.water { background: rgb(30, 80, 170); }
+    .color-swatch.land  { background: rgb(40, 140, 70); }
+    .color-swatch.hill  { background: rgb(120, 100, 60); }
+    .color-swatch.snow  { background: rgb(235, 235, 245); }
+
+
     input[type="number"] {
         font-size: 1rem;
         padding: 6px 10px;
@@ -205,91 +281,126 @@
     }
 
     </style>
-  </head>
-  <body>
-    <main>
-        <div id="map-container"></div>
-      
-        <div id="controls">
-          <section id="algo-panel" class="card">
-            <div class="algo-header">
-              <span class="label">Route algorithm</span>
-              <div class="algo-toggle">
-                <button id="algo-basic" data-algo-mode="basic" class="active">
-                  Basic
-                </button>
-                <button id="algo-advanced" data-algo-mode="advanced">
-                  Advanced
-                </button>
-              </div>
-            </div>
-      
-            <div class="algo-descriptions">
-              <p class="algo-description">
-                <strong>Basic:</strong>
-                route avoids water; all other terrains are walkable with the same speed.
-              </p>
-              <p class="algo-description">
-                <strong>Advanced:</strong>
-                swimming can be allowed, speeds differ per terrain, and you can express
-                which terrains you prefer to include.
-              </p>
-            </div>
-          </section>
-      
-          <section id="prefs-panel" class="card disabled">
-            <h3>Advanced preferences</h3>
-          
-            <div class="pref-group">
-              <h4>Willingness</h4>
-          
-              <label class="switch-row">
-                <span>Allow swimming</span>
-                <input type="checkbox" id="pref-swim">
-              </label>
-          
-              <label class="switch-row">
-                <span>Allow hiking (hills)</span>
-                <input type="checkbox" id="pref-hike" checked>
-              </label>
-          
-              <label class="switch-row">
-                <span>Allow snow traversal</span>
-                <input type="checkbox" id="pref-snow" checked>
-              </label>
-            </div>
-          
-            <div class="pref-group">
-              <h4>Speeds (km/h)</h4>
-          
-              <label>
-                Swimming speed (km/h)
-                <input type="number" id="speed-swim" min="0.1" max="10" step="0.1" value="1.0">
-              </label>
-          
-              <label>
-                Walking speed (km/h)
-                <input type="number" id="speed-walk" min="0.1" max="10" step="0.1" value="5.0">
-              </label>
-          
-              <label>
-                Hiking speed (km/h)
-                <input type="number" id="speed-hike" min="0.1" max="10" step="0.1" value="4.0">
-              </label>
-          
-              <label>
-                Snow speed (km/h)
-                <input type="number" id="speed-snow" min="0.1" max="10" step="0.1" value="3.0">
-              </label>
-            </div>
-            <button id="recalc-btn" class="action-btn">Recalculate route</button>
-          </section>
-          <div id="status-message" class="status-message"></div>
-          <button id="regen-btn">Generate new map</button>
-        </div>
-      
-        <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
-        <script type="module" src="sketch.js"></script>
-      </main>      
-  </body>
+   </head>
+   <body>
+     <main>
+       <div id="map-container"></div>
+     
+       <div id="controls">
+         <section id="algo-panel" class="card">
+           <div class="algo-header">
+             <span class="label">Route algorithm</span>
+             <div class="algo-toggle">
+               <button id="algo-basic" data-algo-mode="basic" class="active">
+                 Basic
+               </button>
+               <button id="algo-advanced" data-algo-mode="advanced">
+                 Advanced
+               </button>
+             </div>
+           </div>
+     
+           <div class="algo-descriptions">
+             <p class="algo-description">
+               <strong>Basic:</strong>
+               route avoids water; all other terrains are walkable with the same speed.
+             </p>
+             <p class="algo-description">
+               <strong>Advanced:</strong>
+               swimming can be allowed, speeds differ per terrain, and you can express
+               which terrains you prefer to include.
+             </p>
+           </div>
+         </section>
+     
+         <section id="prefs-panel" class="card disabled">
+           <h3>Advanced preferences</h3>
+         
+           <div class="pref-group">
+             <h4>Willingness</h4>
+         
+             <label class="switch-row">
+               <span>Allow swimming</span>
+               <input type="checkbox" id="pref-swim">
+             </label>
+         
+             <label class="switch-row">
+               <span>Allow hiking (hills)</span>
+               <input type="checkbox" id="pref-hike" checked>
+             </label>
+         
+             <label class="switch-row">
+               <span>Allow snow traversal</span>
+               <input type="checkbox" id="pref-snow" checked>
+             </label>
+           </div>
+         
+           <div class="pref-group">
+             <h4>Speeds (km/h)</h4>
+         
+             <label>
+               Swimming speed (km/h)
+               <input type="number" id="speed-swim" min="0.1" max="10" step="0.1" value="1.0">
+             </label>
+         
+             <label>
+               Walking speed (km/h)
+               <input type="number" id="speed-walk" min="0.1" max="10" step="0.1" value="5.0">
+             </label>
+         
+             <label>
+               Hiking speed (km/h)
+               <input type="number" id="speed-hike" min="0.1" max="10" step="0.1" value="4.0">
+             </label>
+         
+             <label>
+               Snow speed (km/h)
+               <input type="number" id="speed-snow" min="0.1" max="10" step="0.1" value="3.0">
+             </label>
+           </div>
+ 
+           <button id="recalc-btn" class="action-btn">Recalculate route</button>
+         </section>
+ 
+         <div id="status-message" class="status-message"></div>
+ 
+         <div class="button-row">
+            <button id="custom-map-btn" class="action-btn">Make Custom map</button>
+            <button id="regen-btn" class="action-btn secondary">Generate new map</button>
+         </div>
+       </div>
+ 
+       <div id="custom-map-modal" class="modal hidden">
+         <div class="modal-content card">
+           <h3>Custom map editor</h3>
+           <p style="font-size:0.85rem; color:#bbb; margin-bottom:8px;">
+             Pick a terrain and click on the map to paint. When you&apos;re done, press &quot;Map ready&quot;.
+           </p>
+ 
+           <div class="terrain-palette">
+             <button class="terrain-btn active" data-terrain="land">
+               <span class="color-swatch land"></span> Land
+             </button>
+             <button class="terrain-btn" data-terrain="water">
+               <span class="color-swatch water"></span> Water
+             </button>
+             <button class="terrain-btn" data-terrain="hill">
+               <span class="color-swatch hill"></span> Hill
+             </button>
+             <button class="terrain-btn" data-terrain="snow">
+               <span class="color-swatch snow"></span> Snow
+             </button>
+           </div>
+ 
+           <div class="modal-actions">
+             <button id="custom-map-done" class="action-btn">Map ready</button>
+             <button id="custom-map-cancel" class="action-btn secondary">Cancel</button>
+           </div>
+         </div>
+       </div>
+ 
+       <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
+       <script type="module" src="sketch.js"></script>
+     </main>      
+   </body>
   

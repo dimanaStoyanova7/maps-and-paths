@@ -1,20 +1,15 @@
 // pathfinding.js
-// Basic and advanced pathfinding using A* on a 4-directional grid.
 
-// Manhattan distance heuristic for 4-directional movement
+// Basic Manhattan distance heuristic for grid movement.
+// Keeping this separate so it's easy to swap out if we extend movement later.
 function heuristic(a, b) {
     return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
   }
   
-    /**
-     * Core A* implementation.
-     * - start, end: { x, y }
-     * - cols, rows: grid dimensions
-     * - isWalkable(x, y): boolean
-     * - costFn(x, y): movement cost for stepping *into* (x, y) (>= 1 typically)
-     */
-
+  // Core A* implementation.
+  // I’m keeping this general-purpose so both basic and advanced modes can reuse it.
   function findPathAStar(start, end, cols, rows, isWalkable, costFn) {
+    // Only using 4-direction movement for now. Diagonals would complicate costs.
     const dirs = [
       { dx: 1, dy: 0 },
       { dx: -1, dy: 0 },
@@ -22,18 +17,13 @@ function heuristic(a, b) {
       { dx: 0, dy: -1 },
     ];
   
-    // 2D arrays for scores and parents
-    const gScore = Array.from({ length: rows }, () =>
-      Array(cols).fill(Infinity)
-    );
-    const fScore = Array.from({ length: rows }, () =>
-      Array(cols).fill(Infinity)
-    );
-    const parent = Array.from({ length: rows }, () =>
-      Array(cols).fill(null)
-    );
+    // Tracking A* scores and parent pointers so we can rebuild the path at the end.
+    const gScore = Array.from({ length: rows }, () => Array(cols).fill(Infinity));
+    const fScore = Array.from({ length: rows }, () => Array(cols).fill(Infinity));
+    const parent = Array.from({ length: rows }, () => Array(cols).fill(null));
   
-    // open set as array of nodes { x, y }
+    // Open list stored as an array. Not the fastest structure,
+    // but simple for the grid sizes we're dealing with.
     const open = [];
   
     gScore[start.y][start.x] = 0;
@@ -41,7 +31,8 @@ function heuristic(a, b) {
     open.push(start);
   
     while (open.length > 0) {
-      // 1) Take node from open with lowest fScore
+      // Select the open node with the lowest fScore.
+      // Could be optimized with a priority queue if performance becomes an issue.
       let currentIndex = 0;
       let current = open[0];
       let currentF = fScore[current.y][current.x];
@@ -56,42 +47,45 @@ function heuristic(a, b) {
         }
       }
   
-      // If we reached the goal, reconstruct path
+      // If we hit the target, walk back through parents to reconstruct the route.
       if (current.x === end.x && current.y === end.y) {
         const path = [];
         let cur = current;
+  
         while (cur) {
           path.push(cur);
           cur = parent[cur.y][cur.x];
         }
+  
         path.reverse();
         return path;
       }
   
-      // Remove current from open set
+      // Remove current node so we don’t process it again.
       open.splice(currentIndex, 1);
   
-      // 2) Explore neighbors
+      // Check each of the 4 neighbors.
       for (const { dx, dy } of dirs) {
         const nx = current.x + dx;
         const ny = current.y + dy;
   
-        // bounds check
+        // Skip anything outside the grid.
         if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
   
-        // walkable check
+        // Not stepping into non-walkable tiles.
         if (!isWalkable(nx, ny)) continue;
   
-        const stepCost = costFn( nx, ny);
+        // Cost depends on mode (basic = 1, advanced = varies).
+        const stepCost = costFn(nx, ny);
         const tentativeG = gScore[current.y][current.x] + stepCost;
   
+        // If we found a cheaper path to this tile, update scores and parents.
         if (tentativeG < gScore[ny][nx]) {
-          // better path to this neighbor
           gScore[ny][nx] = tentativeG;
           fScore[ny][nx] = tentativeG + heuristic({ x: nx, y: ny }, end);
           parent[ny][nx] = current;
   
-          // add to open if not already there
+          // Add to open list if it isn’t already there.
           if (!open.some((n) => n.x === nx && n.y === ny)) {
             open.push({ x: nx, y: ny });
           }
@@ -99,19 +93,21 @@ function heuristic(a, b) {
       }
     }
   
-    // No path found
+    // If we reach here, no path exists under current rules.
     return [];
   }
   
-  // ---------- PUBLIC API ----------
+  // ---- PUBLIC API ----
   
-  // BASIC: A* with uniform cost (all moves cost 1)
+  // Basic mode: all walkable tiles cost the same.
+  // This is just A* with a flat cost function.
   export function findShortestPathBasic(start, end, cols, rows, isWalkable) {
     const uniformCostFn = () => 1;
     return findPathAStar(start, end, cols, rows, isWalkable, uniformCostFn);
   }
   
-  // ADVANCED: A* with custom costFn (we'll later use prefs here)
+  // Advanced mode: caller provides cost function based on terrain + preferences.
+  // prefs is passed through for future expansion.
   export function findShortestPathAdvanced(
     start,
     end,
@@ -121,7 +117,6 @@ function heuristic(a, b) {
     costFn,
     prefs
   ) {
-    // prefs not used yet – will be used when we implement fix #3
     return findPathAStar(start, end, cols, rows, isWalkable, costFn);
   }
   
