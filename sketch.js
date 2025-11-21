@@ -111,6 +111,16 @@ new p5((p) => {
     // hook up algorithm switch & sliders
     setupAlgorithmUI(p);
   };
+  const statusEl = document.getElementById("status-message");
+
+  function setStatus(message, type = "") {
+    if (!statusEl) return;
+    statusEl.textContent = message || "";
+    statusEl.classList.remove("error", "info");
+    if (type === "error") statusEl.classList.add("error");
+    if (type === "info") statusEl.classList.add("info");
+  }
+
 
   p.draw = () => {
     p.background(20);
@@ -120,6 +130,7 @@ new p5((p) => {
 
   // handle mouse clicks on the canvas
   p.mousePressed = () => {
+    
     if (
       p.mouseX < 0 ||
       p.mouseY < 0 ||
@@ -133,19 +144,19 @@ new p5((p) => {
     const y = Math.floor(p.mouseY / TILE_SIZE);
 
     if (!startCell) {
-      // first click: set start
-      startCell = { x, y };
-      endCell = null;
-      currentPath = [];
-    } else if (!endCell) {
-      // second click: set end and compute path
-      endCell = { x, y };
-      recomputePath();
-    } else {
-      // third click: reset and set new start
-      startCell = { x, y };
-      endCell = null;
-      currentPath = [];
+        // first click: set start
+        startCell = { x, y };
+        endCell = null;
+        currentPath = [];
+      } else if (!endCell) {
+        // second click: set end and compute path
+        endCell = { x, y };
+        recomputePath();
+      } else {
+        // third click: reset and set new start
+        startCell = { x, y };
+        endCell = null;
+        currentPath = [];
     }
 
     p.redraw();
@@ -283,7 +294,13 @@ new p5((p) => {
 
 
     function recomputePath() {
-        if (!startCell || !endCell) return;
+        if (!startCell || !endCell) {
+          setStatus("");
+          return;
+        }
+    
+        const startTerrain = getTerrainAt(startCell.x, startCell.y);
+        const endTerrain = getTerrainAt(endCell.x, endCell.y);
     
         if (algorithmMode === "basic") {
           currentPath = findShortestPathBasic(
@@ -293,18 +310,34 @@ new p5((p) => {
             rows,
             isWalkableBasic
           );
+    
+          if (!currentPath || currentPath.length === 0) {
+            let reason = "";
+    
+            if (startTerrain === "water" || endTerrain === "water") {
+              reason =
+                " Start or destination is in water, which is not traversable in basic mode.";
+            } else {
+              reason =
+                " Terrain may be separated by water or isolated islands.";
+            }
+    
+            setStatus(
+              "No valid route in basic mode." + reason,
+              "error"
+            );
+          } else {
+            setStatus("");
+          }
         } else {
           // ADVANCED: use willingness + speeds
-    
           const speeds = prefs.speeds;
     
-          // use the fastest allowed terrain to normalize costs
           let maxSpeed = speeds.walk;
           if (prefs.willingness.swim) maxSpeed = Math.max(maxSpeed, speeds.swim);
           if (prefs.willingness.hike) maxSpeed = Math.max(maxSpeed, speeds.hike);
           if (prefs.willingness.snow) maxSpeed = Math.max(maxSpeed, speeds.snow);
     
-          // cost per step = maxSpeed / terrainSpeed  (>= 1, lower = faster terrain)
           const costFn = (x, y) => {
             const t = getTerrainAt(x, y);
             let speed;
@@ -336,8 +369,31 @@ new p5((p) => {
             costFn,
             prefs
           );
+    
+          if (!currentPath || currentPath.length === 0) {
+            // Try to give a slightly more specific reason
+            let reason = "";
+    
+            if (endTerrain === "water" && !prefs.willingness.swim) {
+              reason = " Destination is in water but swimming is disabled.";
+            } else if (endTerrain === "hill" && !prefs.willingness.hike) {
+              reason = " Destination is in hills but hiking is disabled.";
+            } else if (endTerrain === "snow" && !prefs.willingness.snow) {
+              reason = " Destination is in snow but snow traversal is disabled.";
+            } else {
+              reason = " Terrain configuration and preferences leave no valid route.";
+            }
+    
+            setStatus(
+              "No valid route with current advanced preferences." + reason,
+              "error"
+            );
+          } else {
+            setStatus("");
+          }
         }
       }
+    
     
 
 
@@ -410,19 +466,22 @@ new p5((p) => {
   
     // BASIC ↔ ADVANCED toggle
     basicBtn.addEventListener("click", () => {
-      algorithmMode = "basic";
-      basicBtn.classList.add("active");
-      advBtn.classList.remove("active");
-      prefsPanel.classList.add("disabled");
-  
-      // reset advanced UI + prefs when going back to basic
-      applyAdvancedDefaults();
-  
-      if (startCell && endCell) {
-        recomputePath();
-        p.redraw();
-      }
-    });
+        algorithmMode = "basic";
+        basicBtn.classList.add("active");
+        advBtn.classList.remove("active");
+        prefsPanel.classList.add("disabled");
+    
+        // reset advanced UI + prefs when going back to basic
+        applyAdvancedDefaults();
+    
+        if (startCell && endCell) {
+          recomputePath(); // this will set a basic-specific status if needed
+          p.redraw();
+        } else {
+          setStatus(""); // no full route → clear any old message
+        }
+      });
+    
   
     advBtn.addEventListener("click", () => {
       algorithmMode = "advanced";

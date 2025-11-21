@@ -179,6 +179,21 @@
     .switch-row input[type="checkbox"] {
         transform: scale(1.3);
     }
+    .status-message {
+        min-height: 1.2em;
+        font-size: 0.85rem;
+        color: #bbb;
+        margin-top: 4px;
+    }
+
+    .status-message.error {
+        color: #f97373;
+    }
+
+    .status-message.info {
+        color: #f97316;
+    }
+
     input[type="number"] {
         font-size: 1rem;
         padding: 6px 10px;
@@ -269,7 +284,7 @@
             </div>
             <button id="recalc-btn" class="action-btn">Recalculate route</button>
           </section>
-      
+          <div id="status-message" class="status-message"></div>
           <button id="regen-btn">Generate new map</button>
         </div>
       
