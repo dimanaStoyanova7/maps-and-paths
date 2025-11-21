@@ -291,68 +291,114 @@ new p5((p) => {
     }
   }
 
+
   function setupAlgorithmUI(p) {
     const basicBtn = document.getElementById("algo-basic");
     const advBtn = document.getElementById("algo-advanced");
     const prefsPanel = document.getElementById("prefs-panel");
-
-    // Toggle between basic / advanced
+    const recalcBtn = document.getElementById("recalc-btn");
+  
+    // Preferences inputs
+    const prefSwim = document.getElementById("pref-swim");
+    const prefHike = document.getElementById("pref-hike");
+    const prefSnow = document.getElementById("pref-snow");
+  
+    const speedSwim = document.getElementById("speed-swim");
+    const speedWalk = document.getElementById("speed-walk");
+    const speedHike = document.getElementById("speed-hike");
+    const speedSnow = document.getElementById("speed-snow");
+  
+    // Snapshot initial defaults from the DOM
+    const advancedDefaults = {
+      swimChecked: prefSwim.checked,        // false by default
+      hikeChecked: prefHike.checked,        // true
+      snowChecked: prefSnow.checked,        // true
+      speedSwim: Number(speedSwim.value),   // 1.0
+      speedWalk: Number(speedWalk.value),   // 5.0
+      speedHike: Number(speedHike.value),   // 4.0
+      speedSnow: Number(speedSnow.value),   // 3.0
+    };
+  
+    // Apply defaults to UI + prefs object
+    const applyAdvancedDefaults = () => {
+      // reset DOM controls
+      prefSwim.checked = advancedDefaults.swimChecked;
+      prefHike.checked = advancedDefaults.hikeChecked;
+      prefSnow.checked = advancedDefaults.snowChecked;
+  
+      speedSwim.value = String(advancedDefaults.speedSwim);
+      speedWalk.value = String(advancedDefaults.speedWalk);
+      speedHike.value = String(advancedDefaults.speedHike);
+      speedSnow.value = String(advancedDefaults.speedSnow);
+  
+      // sync prefs object
+      prefs.willingness.swim = prefSwim.checked;
+      prefs.willingness.hike = prefHike.checked;
+      prefs.willingness.snow = prefSnow.checked;
+  
+      prefs.speeds.swim = advancedDefaults.speedSwim;
+      prefs.speeds.walk = advancedDefaults.speedWalk;
+      prefs.speeds.hike = advancedDefaults.speedHike;
+      prefs.speeds.snow = advancedDefaults.speedSnow;
+    };
+  
+    // keep prefs in sync when user edits controls (but no auto-recalc)
+    const updatePrefs = () => {
+      prefs.willingness.swim = prefSwim.checked;
+      prefs.willingness.hike = prefHike.checked;
+      prefs.willingness.snow = prefSnow.checked;
+  
+      prefs.speeds.swim = Number(speedSwim.value);
+      prefs.speeds.walk = Number(speedWalk.value);
+      prefs.speeds.hike = Number(speedHike.value);
+      prefs.speeds.snow = Number(speedSnow.value);
+    };
+  
+    [
+      prefSwim, prefHike, prefSnow,
+      speedSwim, speedWalk, speedHike, speedSnow,
+    ].forEach((el) => el.addEventListener("input", updatePrefs));
+  
+    // BASIC ↔ ADVANCED toggle
     basicBtn.addEventListener("click", () => {
       algorithmMode = "basic";
       basicBtn.classList.add("active");
       advBtn.classList.remove("active");
       prefsPanel.classList.add("disabled");
-
-      // Recompute path if both points set
+  
+      // reset advanced UI + prefs when going back to basic
+      applyAdvancedDefaults();
+  
       if (startCell && endCell) {
         recomputePath();
         p.redraw();
       }
     });
-
+  
     advBtn.addEventListener("click", () => {
       algorithmMode = "advanced";
       advBtn.classList.add("active");
       basicBtn.classList.remove("active");
       prefsPanel.classList.remove("disabled");
-
+  
       if (startCell && endCell) {
         recomputePath();
         p.redraw();
       }
     });
-
-    // Preferences 
-    const prefSwim = document.getElementById("pref-swim");
-    const prefHike = document.getElementById("pref-hike");
-    const prefSnow = document.getElementById("pref-snow");
-
-    const speedSwim = document.getElementById("speed-swim");
-    const speedWalk = document.getElementById("speed-walk");
-    const speedHike = document.getElementById("speed-hike");
-    const speedSnow = document.getElementById("speed-snow");
-
-    const updatePrefs = () => {
-        prefs.willingness.swim = prefSwim.checked;
-        prefs.willingness.hike = prefHike.checked;
-        prefs.willingness.snow = prefSnow.checked;
-
-        prefs.speeds.swim = Number(speedSwim.value);
-        prefs.speeds.walk = Number(speedWalk.value);
-        prefs.speeds.hike = Number(speedHike.value);
-        prefs.speeds.snow = Number(speedSnow.value);
-
-        if (algorithmMode === "advanced" && startCell && endCell) {
+  
+    // Recalculate route (advanced only)
+    recalcBtn.addEventListener("click", () => {
+      if (algorithmMode === "advanced" && startCell && endCell) {
         recomputePath();
         p.redraw();
-        }
-    };
-
-    [
-        prefSwim, prefHike, prefSnow,
-        speedSwim, speedWalk, speedHike, speedSnow,
-    ].forEach(el => el.addEventListener("input", updatePrefs));
+      }
+    });
+  
+    // Ensure prefs matches the initial UI on load
+    applyAdvancedDefaults();
   }
+  
 
 
 });
